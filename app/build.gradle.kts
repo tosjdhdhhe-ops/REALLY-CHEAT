@@ -1,21 +1,28 @@
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
+name: Build REALLY CHEAT APK
 
-android {
-    namespace = "com.reallycheat.client"
-    compileSdk = 35
+on:
+  workflow_dispatch:
 
-    defaultConfig {
-        applicationId = "com.reallycheat.client"
-        minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
-    }
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-dependencies {
-    implementation("androidx.appcompat:appcompat:1.7.0")
-}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: REALLY-CHEAT-APK
+          path: app/build/outputs/apk/debug/*.apk
